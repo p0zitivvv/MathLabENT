@@ -2,11 +2,11 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, X, ArrowRight } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { searchTopics, ALL_TOPICS } from '../data/topics';
-import { SECTIONS } from '../data/sections';
+import { useCurriculum } from '../context/CurriculumContext';
 
 export const SearchModal: React.FC = () => {
   const { searchOpen, setSearchOpen } = useApp();
+  const { topics, sections, searchTopics } = useCurriculum();
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement | null>(null);
   const navigate = useNavigate();
@@ -22,21 +22,21 @@ export const SearchModal: React.FC = () => {
   const results = useMemo(() => {
     if (!query.trim()) {
       return [
-        ALL_TOPICS.find((t) => t.id === 'stereometry-cylinder'),
-        ALL_TOPICS.find((t) => t.id === 'trigonometry-unit-circle'),
-        ALL_TOPICS.find((t) => t.id === 'planimetry-triangle-any'),
-        ALL_TOPICS.find((t) => t.id === 'functions-quadratic'),
-        ALL_TOPICS.find((t) => t.id === 'algebra-fsu'),
-        ALL_TOPICS.find((t) => t.id === 'inequalities-irrational'),
+        topics.find((t) => t.id === 'stereometry-cylinder'),
+        topics.find((t) => t.id === 'trigonometry-unit-circle'),
+        topics.find((t) => t.id === 'planimetry-triangle-any'),
+        topics.find((t) => t.id === 'functions-quadratic'),
+        topics.find((t) => t.id === 'algebra-fsu'),
+        topics.find((t) => t.id === 'inequalities-irrational'),
       ].filter((x): x is NonNullable<typeof x> => Boolean(x));
     }
     return searchTopics(query).slice(0, 14);
-  }, [query]);
+  }, [query, topics, searchTopics]);
 
   if (!searchOpen) return null;
 
   const getSectionTitle = (sectionId: string) =>
-    SECTIONS.find((s) => s.id === sectionId)?.shortTitle ?? sectionId;
+    sections.find((s) => s.id === sectionId)?.shortTitle ?? sectionId;
 
   return (
     <div

@@ -14,9 +14,8 @@ import {
   Sparkles,
   XCircle,
 } from 'lucide-react';
-import { SECTIONS } from '../data/sections';
-import { ALL_TOPICS, getTopicById, getTopicsBySection } from '../data/topics';
 import { useApp } from '../context/AppContext';
+import { useCurriculum } from '../context/CurriculumContext';
 import { MathTex, RichMathText } from '../components/MathTex';
 import { VisualizationHost } from '../components/visualizers/VisualizationHost';
 import { FormulaCalculator } from '../components/FormulaCalculator';
@@ -25,41 +24,54 @@ import type { SectionId } from '../types/math';
 export const TopicPage: React.FC = () => {
   const { topicId } = useParams<{ topicId: string }>();
   const { recordTopicVisit, activeHighlight, setActiveHighlight } = useApp();
+  const { sections: SECTIONS, topics: ALL_TOPICS, getTopicById, getTopicsBySection, loading } =
+    useCurriculum();
 
   const topic = useMemo(
     () => (topicId ? getTopicById(topicId) : undefined) ?? ALL_TOPICS[0],
-    [topicId]
+    [topicId, getTopicById, ALL_TOPICS]
   );
 
   const section = useMemo(
-    () => SECTIONS.find((s) => s.id === topic.sectionId) ?? SECTIONS[0],
-    [topic]
+    () => (topic ? SECTIONS.find((s) => s.id === topic.sectionId) : undefined) ?? SECTIONS[0],
+    [topic, SECTIONS]
   );
 
-  const [openSection, setOpenSection] = useState<SectionId>(topic.sectionId);
+  const [openSection, setOpenSection] = useState<SectionId>(topic?.sectionId ?? 'algebra');
   const [mobileTab, setMobileTab] = useState<'textbook' | 'visual' | 'topics'>('textbook');
   const [calcSyncParams, setCalcSyncParams] = useState<Record<string, number> | undefined>(undefined);
 
   useEffect(() => {
+    if (!topic) return;
     setOpenSection(topic.sectionId);
     setActiveHighlight(null);
     setCalcSyncParams(undefined);
     setMobileTab('textbook');
     recordTopicVisit(topic.id);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [topic.id, topic.sectionId, recordTopicVisit, setActiveHighlight]);
+  }, [topic?.id, topic?.sectionId, recordTopicVisit, setActiveHighlight]);
 
-  const currentIdx = ALL_TOPICS.findIndex((t) => t.id === topic.id);
+  const currentIdx = topic ? ALL_TOPICS.findIndex((t) => t.id === topic.id) : -1;
   const prevTopic = currentIdx > 0 ? ALL_TOPICS[currentIdx - 1] : null;
-  const nextTopic = currentIdx < ALL_TOPICS.length - 1 ? ALL_TOPICS[currentIdx + 1] : null;
+  const nextTopic = currentIdx >= 0 && currentIdx < ALL_TOPICS.length - 1 ? ALL_TOPICS[currentIdx + 1] : null;
 
   const relatedTopics = useMemo(
     () =>
-      topic.relatedTopicIds
-        .map((id) => getTopicById(id))
-        .filter((t): t is NonNullable<typeof t> => Boolean(t)),
-    [topic]
+      topic
+        ? topic.relatedTopicIds
+            .map((id) => getTopicById(id))
+            .filter((t): t is NonNullable<typeof t> => Boolean(t))
+        : [],
+    [topic, getTopicById]
   );
+
+  if (loading || !topic || !section) {
+    return (
+      <div className="max-w-[1440px] mx-auto px-4 py-16 text-center text-sm text-[var(--text-muted)]">
+        Загрузка учебных материалов...
+      </div>
+    );
+  }
 
   const SidebarTree = (
     <div className="space-y-1.5">

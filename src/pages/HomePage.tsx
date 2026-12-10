@@ -14,13 +14,14 @@ import {
   ChevronDown,
   ChevronRight,
 } from 'lucide-react';
-import { SECTIONS } from '../data/sections';
-import { ALL_TOPICS, getTopicById, getTopicsBySection, searchTopics } from '../data/topics';
 import { useApp } from '../context/AppContext';
+import { useCurriculum } from '../context/CurriculumContext';
 import type { SectionId } from '../types/math';
 
 export const HomePage: React.FC = () => {
   const { recentTopicIds } = useApp();
+  const { sections: SECTIONS, topics: ALL_TOPICS, getTopicById, getTopicsBySection, searchTopics } =
+    useCurriculum();
   const [query, setQuery] = useState('');
   const [expandedSection, setExpandedSection] = useState<SectionId | null>('stereometry');
 
@@ -29,13 +30,13 @@ export const HomePage: React.FC = () => {
       recentTopicIds
         .map((id) => getTopicById(id))
         .filter((t): t is NonNullable<typeof t> => Boolean(t)),
-    [recentTopicIds]
+    [recentTopicIds, getTopicById]
   );
 
   const searchResults = useMemo(() => {
     if (!query.trim()) return [];
     return searchTopics(query).slice(0, 10);
-  }, [query]);
+  }, [query, searchTopics]);
 
   const featuredLabs = [
     {

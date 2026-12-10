@@ -1,4 +1,4 @@
-import type { Topic } from '../../types/math';
+import type { Topic } from '../../types.js';
 
 export const TOPICS_PART_1: Topic[] = [
   // ==========================================

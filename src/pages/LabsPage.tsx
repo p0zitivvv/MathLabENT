@@ -7,9 +7,10 @@ import { FunctionGraphEngine } from '../components/visualizers/FunctionGraphEngi
 import { UnitCircleEngine } from '../components/visualizers/UnitCircleEngine';
 import { FormulaCalculator } from '../components/FormulaCalculator';
 import { CALCULATOR_PRESETS } from '../data/calculators';
-import { getTopicsBySection } from '../data/topics';
+import { useCurriculum } from '../context/CurriculumContext';
 
 export const PlanimetryLabPage: React.FC = () => {
+  const { getTopicsBySection } = useCurriculum();
   const topics = getTopicsBySection('planimetry');
   return (
     <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
@@ -58,6 +59,7 @@ export const PlanimetryLabPage: React.FC = () => {
 };
 
 export const StereometryLabPage: React.FC = () => {
+  const { getTopicsBySection } = useCurriculum();
   const topics = getTopicsBySection('stereometry');
   return (
     <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
@@ -105,6 +107,7 @@ export const StereometryLabPage: React.FC = () => {
 };
 
 export const GraphsLabPage: React.FC = () => {
+  const { getTopicsBySection } = useCurriculum();
   const topics = getTopicsBySection('functions');
   return (
     <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
@@ -148,6 +151,7 @@ export const GraphsLabPage: React.FC = () => {
 };
 
 export const TrigLabPage: React.FC = () => {
+  const { getTopicsBySection } = useCurriculum();
   const topics = getTopicsBySection('trigonometry');
   return (
     <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">

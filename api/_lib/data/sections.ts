@@ -1,4 +1,4 @@
-import type { SectionMeta } from '../types/math';
+import type { SectionMeta } from '../types.js';
 
 export const SECTIONS: SectionMeta[] = [
   {

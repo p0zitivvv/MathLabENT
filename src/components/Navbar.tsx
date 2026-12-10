@@ -5,6 +5,7 @@ import {
   Calculator,
   Compass,
   LineChart,
+  LogOut,
   Moon,
   Search,
   Shapes,
@@ -13,9 +14,11 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useAuth } from '../context/AuthContext';
 
 export const Navbar: React.FC = () => {
   const { theme, toggleTheme, setSearchOpen } = useApp();
+  const { status: authStatus, logout } = useAuth();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
@@ -90,6 +93,18 @@ export const Navbar: React.FC = () => {
           >
             {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
+
+          {authStatus === 'authenticated' && (
+            <button
+              type="button"
+              onClick={() => void logout()}
+              className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-rose-500/40 text-[var(--text-secondary)] hover:text-rose-400 transition-colors"
+              title="Выйти с устройства"
+              aria-label="Выйти"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          )}
 
           <button
             type="button"
