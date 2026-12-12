@@ -12,13 +12,14 @@ import {
   Sun,
   Menu,
   X,
+  UserRound,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
 
 export const Navbar: React.FC = () => {
   const { theme, toggleTheme, setSearchOpen } = useApp();
-  const { status: authStatus, logout } = useAuth();
+  const { status: authStatus, user, deviceLabel, logout } = useAuth();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
@@ -95,15 +96,33 @@ export const Navbar: React.FC = () => {
           </button>
 
           {authStatus === 'authenticated' && (
-            <button
-              type="button"
-              onClick={() => void logout()}
-              className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-rose-500/40 text-[var(--text-secondary)] hover:text-rose-400 transition-colors"
-              title="Выйти с устройства"
-              aria-label="Выйти"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
+            <>
+              {(user?.email || deviceLabel) && (
+                <span
+                  className="hidden md:inline max-w-[180px] truncate text-[11px] text-[var(--text-muted)]"
+                  title={user?.email ?? deviceLabel ?? undefined}
+                >
+                  {user?.email ?? deviceLabel}
+                </span>
+              )}
+              <Link
+                to="/account"
+                className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-emerald)] text-[var(--text-secondary)] hover:text-[var(--accent-emerald)] transition-colors"
+                title="Личный кабинет"
+                aria-label="Личный кабинет"
+              >
+                <UserRound className="w-4 h-4" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => void logout()}
+                className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-rose-500/40 text-[var(--text-secondary)] hover:text-rose-400 transition-colors"
+                title="Выйти из аккаунта"
+                aria-label="Выйти"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            </>
           )}
 
           <button
@@ -139,6 +158,18 @@ export const Navbar: React.FC = () => {
               </Link>
             );
           })}
+          <Link
+            to="/account"
+            onClick={() => setMobileMenuOpen(false)}
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium ${
+              location.pathname === '/account'
+                ? 'bg-[var(--accent-emerald)]/15 text-[var(--accent-emerald)]'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'
+            }`}
+          >
+            <UserRound className="w-4 h-4" />
+            Личный кабинет
+          </Link>
         </div>
       )}
     </header>

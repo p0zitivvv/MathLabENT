@@ -16,6 +16,7 @@ import {
   ShieldOff,
   Trash2,
 } from 'lucide-react';
+import { AccessAdminPanel } from '../components/AccessAdminPanel';
 
 interface KeyRecord {
   id: string;
@@ -82,9 +83,58 @@ function fmtDate(iso: string | null): string {
   }
 }
 
+interface ApiPayload {
+  ok?: boolean;
+  error?: string;
+  message?: string;
+  authenticated?: boolean;
+  needsBootstrap?: boolean;
+  username?: string;
+}
+
+const API_ERROR_MESSAGES: Record<string, string> = {
+  BOOTSTRAP_SECRET_INVALID: 'Неверный секрет инициализации.',
+  BOOTSTRAP_DISABLED: 'Инициализация администратора отключена на сервере.',
+  ADMIN_ALREADY_EXISTS: 'Администратор уже создан. Войдите с логином и паролем.',
+  DATABASE_TABLE_NOT_FOUND: 'База данных не инициализирована. Примените SQL-миграции Supabase.',
+  DATABASE_PERMISSION_DENIED:
+    'У серверного ключа Supabase нет прав доступа к таблицам. Примените SQL-миграцию 002.',
+  DATABASE_MIGRATION_REQUIRED:
+    'Не применена миграция базы данных. Примените SQL-миграцию 002.',
+  SUPABASE_AUTH_FAILED:
+    'Сервер не может подключиться к базе данных. Проверьте SUPABASE_SECRET_KEY на сервере.',
+  SUPABASE_UNAVAILABLE: 'База данных временно недоступна. Повторите попытку позже.',
+  SERVER_CONFIG_ERROR: 'Сервер настроен не полностью. Обратитесь к администратору.',
+  SERVICE_UNAVAILABLE: 'Сервис временно недоступен. Повторите попытку позже.',
+  RATE_LIMITED: 'Слишком много попыток. Повторите позже.',
+  INVALID_JSON: 'Некорректный запрос.',
+  INVALID_CREDENTIALS: 'Неверный логин или пароль.',
+  VALIDATION_ERROR: 'Проверьте введённые данные.',
+};
+
+async function readJsonSafe(res: Response): Promise<ApiPayload> {
+  const text = await res.text();
+  if (!text) return {};
+  try {
+    const parsed: unknown = JSON.parse(text);
+    return typeof parsed === 'object' && parsed !== null ? (parsed as ApiPayload) : {};
+  } catch {
+    return {};
+  }
+}
+
+function describeApiError(data: ApiPayload, fallback: string): string {
+  if (typeof data.message === 'string' && data.message.trim()) return data.message;
+  if (typeof data.error === 'string' && API_ERROR_MESSAGES[data.error]) {
+    return API_ERROR_MESSAGES[data.error];
+  }
+  return fallback;
+}
+
 export const AdminPage: React.FC = () => {
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
+  const [adminSection, setAdminSection] = useState<'legacy' | 'access'>('legacy');
   const [needsBootstrap, setNeedsBootstrap] = useState(false);
   const [adminUsername, setAdminUsername] = useState<string | null>(null);
 
@@ -113,18 +163,27 @@ export const AdminPage: React.FC = () => {
 
   const checkAdminAuth = useCallback(async () => {
     setCheckingAuth(true);
+    setAuthError(null);
     try {
       const res = await fetch('/api/admin/auth', { credentials: 'include' });
-      const data = (await res.json()) as {
-        authenticated?: boolean;
-        needsBootstrap?: boolean;
-        username?: string;
-      };
+      const data = await readJsonSafe(res);
+      if (!res.ok) {
+        setAuthenticated(false);
+        setNeedsBootstrap(false);
+        setAdminUsername(null);
+        setAuthError(
+          describeApiError(data, 'Не удалось проверить состояние администратора.')
+        );
+        return;
+      }
       setAuthenticated(Boolean(data.authenticated));
       setNeedsBootstrap(Boolean(data.needsBootstrap));
       setAdminUsername(data.username ?? null);
     } catch {
       setAuthenticated(false);
+      setNeedsBootstrap(false);
+      setAdminUsername(null);
+      setAuthError('Ошибка соединения с сервером.');
     } finally {
       setCheckingAuth(false);
     }
@@ -156,6 +215,13 @@ export const AdminPage: React.FC = () => {
     }
   }, []);
 
+  const handleAccessUnauthorized = useCallback(() => {
+    setAuthenticated(false);
+    setAdminUsername(null);
+    setNewlyGenerated([]);
+    setAdminSection('legacy');
+  }, []);
+
   useEffect(() => {
     void checkAdminAuth();
   }, [checkAdminAuth]);
@@ -182,9 +248,12 @@ export const AdminPage: React.FC = () => {
           bootstrapSecret: needsBootstrap ? bootstrapSecret : undefined,
         }),
       });
-      const data = (await res.json()) as { ok?: boolean; username?: string; message?: string };
+      const data = await readJsonSafe(res);
       if (!res.ok || !data.ok) {
-        setAuthError(data.message ?? 'Ошибка входа.');
+        setAuthError(describeApiError(data, 'Ошибка входа.'));
+        if (data.error === 'ADMIN_ALREADY_EXISTS') {
+          setNeedsBootstrap(false);
+        }
         return;
       }
       setAuthenticated(true);
@@ -321,6 +390,8 @@ export const AdminPage: React.FC = () => {
                   value={bootstrapSecret}
                   onChange={(e) => setBootstrapSecret(e.target.value)}
                   required
+                  maxLength={256}
+                  autoComplete="off"
                   placeholder="Секрет из переменных окружения"
                   className="w-full px-3 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-primary)] text-sm focus:outline-none focus:border-[var(--accent-emerald)]"
                 />
@@ -334,6 +405,9 @@ export const AdminPage: React.FC = () => {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 required
+                minLength={3}
+                maxLength={64}
+                autoComplete="username"
                 className="w-full px-3 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-primary)] text-sm focus:outline-none focus:border-[var(--accent-emerald)]"
               />
             </div>
@@ -347,6 +421,9 @@ export const AdminPage: React.FC = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
+                minLength={needsBootstrap ? 10 : undefined}
+                maxLength={256}
+                autoComplete={needsBootstrap ? 'new-password' : 'current-password'}
                 className="w-full px-3 py-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-primary)] text-sm focus:outline-none focus:border-[var(--accent-emerald)]"
               />
             </div>
@@ -412,7 +489,35 @@ export const AdminPage: React.FC = () => {
         </div>
       </header>
 
+      <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        <div className="max-w-[1440px] mx-auto px-4 flex gap-1 py-2 overflow-x-auto">
+          {(
+            [
+              { id: 'legacy', label: 'Ключи устройств' },
+              { id: 'access', label: 'Управление доступом' },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setAdminSection(tab.id)}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
+                adminSection === tab.id
+                  ? 'bg-[var(--accent-emerald)]/15 text-[var(--accent-emerald)]'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <main className="max-w-[1440px] mx-auto px-4 py-6 space-y-6">
+        {adminSection === 'access' ? (
+          <AccessAdminPanel onUnauthorized={handleAccessUnauthorized} />
+        ) : (
+          <>
         {/* Stats Row */}
         {stats && (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -682,6 +787,8 @@ export const AdminPage: React.FC = () => {
             </div>
           </section>
         </div>
+        </>
+        )}
       </main>
     </div>
   );

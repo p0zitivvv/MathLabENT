@@ -1,6 +1,10 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { getServerEnv } from './env.js';
-import { getSupabaseAdmin } from './supabase.js';
+import {
+  classifySupabaseError,
+  getSupabaseAdmin,
+  type SupabaseErrorInfo,
+} from './supabase.js';
 
 export const USER_SESSION_COOKIE = 'ml_session';
 export const ADMIN_SESSION_COOKIE = 'ml_admin_session';
@@ -105,12 +109,18 @@ export function getClientIp(req: VercelRequest): string {
   return 'unknown';
 }
 
+export interface RateLimitResult {
+  allowed: boolean;
+  retryAfterSeconds: number;
+  error?: SupabaseErrorInfo;
+}
+
 export async function checkRateLimit(
   bucketKey: string,
   maxAttempts: number,
   windowSeconds: number,
   blockSeconds: number
-): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
+): Promise<RateLimitResult> {
   const supabase = getSupabaseAdmin();
   const { data, error } = await supabase.rpc('check_rate_limit', {
     p_bucket_key: bucketKey,
@@ -119,9 +129,24 @@ export async function checkRateLimit(
     p_block_seconds: blockSeconds,
   });
 
-  if (error || !data || !Array.isArray(data) || data.length === 0) {
+  if (error) {
     // Fail closed on security checks if DB error happens unexpectedly
-    return { allowed: false, retryAfterSeconds: 60 };
+    return { allowed: false, retryAfterSeconds: 60, error: classifySupabaseError(error) };
+  }
+
+  if (!data || !Array.isArray(data) || data.length === 0) {
+    return {
+      allowed: false,
+      retryAfterSeconds: 60,
+      error: {
+        kind: 'DATABASE_ERROR',
+        code: null,
+        status: null,
+        message: 'Unexpected check_rate_limit response',
+        details: null,
+        hint: null,
+      },
+    };
   }
 
   return {
@@ -130,14 +155,48 @@ export async function checkRateLimit(
   };
 }
 
-export function parseJsonBody<T = Record<string, unknown>>(req: VercelRequest): T {
-  if (!req.body) return {} as T;
-  if (typeof req.body === 'string') {
+export type JsonBodyResult<T> = { ok: true; value: T } | { ok: false };
+
+export function parseJsonBodyStrict<T = Record<string, unknown>>(
+  req: VercelRequest
+): JsonBodyResult<T> {
+  let raw: unknown;
+  try {
+    raw = req.body;
+  } catch {
+    return { ok: false };
+  }
+
+  if (raw === undefined || raw === null) return { ok: true, value: {} as T };
+
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (!trimmed) return { ok: true, value: {} as T };
     try {
-      return JSON.parse(req.body) as T;
+      return { ok: true, value: JSON.parse(trimmed) as T };
     } catch {
-      return {} as T;
+      return { ok: false };
     }
   }
-  return req.body as T;
+
+  if (Buffer.isBuffer(raw)) {
+    const text = raw.toString('utf8').trim();
+    if (!text) return { ok: true, value: {} as T };
+    try {
+      return { ok: true, value: JSON.parse(text) as T };
+    } catch {
+      return { ok: false };
+    }
+  }
+
+  if (typeof raw === 'object') {
+    return { ok: true, value: raw as T };
+  }
+
+  return { ok: false };
+}
+
+export function parseJsonBody<T = Record<string, unknown>>(req: VercelRequest): T {
+  const parsed = parseJsonBodyStrict<T>(req);
+  return parsed.ok ? parsed.value : ({} as T);
 }

@@ -16,14 +16,14 @@ interface CurriculumContextValue {
 const CurriculumContext = createContext<CurriculumContextValue | null>(null);
 
 export const CurriculumProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { status, refreshSession } = useAuth();
+  const { status, hasAccess, refreshSession } = useAuth();
   const [sections, setSections] = useState<SectionMeta[]>([]);
   const [topics, setTopics] = useState<Topic[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const loadCurriculum = useCallback(async () => {
-    if (status !== 'authenticated') {
+    if (status !== 'authenticated' || !hasAccess) {
       setSections([]);
       setTopics([]);
       setLoading(false);
@@ -39,7 +39,7 @@ export const CurriculumProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         headers: { Accept: 'application/json' },
       });
 
-      if (res.status === 401) {
+      if (res.status === 401 || res.status === 403) {
         setSections([]);
         setTopics([]);
         await refreshSession();
@@ -59,7 +59,7 @@ export const CurriculumProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     } finally {
       setLoading(false);
     }
-  }, [status, refreshSession]);
+  }, [status, hasAccess, refreshSession]);
 
   useEffect(() => {
     void loadCurriculum();

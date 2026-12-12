@@ -6,8 +6,11 @@ import { CurriculumProvider } from './context/CurriculumContext';
 import { Navbar } from './components/Navbar';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { SearchModal } from './components/SearchModal';
+import { AccountPage } from './pages/AccountPage';
+import { AccessPage } from './pages/AccessPage';
 import { ActivatePage } from './pages/ActivatePage';
 import { AdminPage } from './pages/AdminPage';
+import { LoginPage, RegisterPage } from './pages/AuthPage';
 import { HomePage } from './pages/HomePage';
 import { TopicPage } from './pages/TopicPage';
 import {
@@ -41,6 +44,10 @@ export const App: React.FC = () => {
         <CurriculumProvider>
           <BrowserRouter>
             <Routes>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/account" element={<AccountPage />} />
+              <Route path="/access" element={<AccessPage />} />
               <Route path="/activate" element={<ActivatePage />} />
               <Route path="/admin" element={<AdminPage />} />
               <Route

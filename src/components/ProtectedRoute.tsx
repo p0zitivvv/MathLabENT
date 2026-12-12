@@ -4,7 +4,7 @@ import { Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { status } = useAuth();
+  const { status, hasAccess } = useAuth();
   const location = useLocation();
 
   if (status === 'loading') {
@@ -24,7 +24,14 @@ export const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ childr
     const target = `${location.pathname}${location.search}`;
     const redirectParam =
       target && target !== '/' ? `?redirect=${encodeURIComponent(target)}` : '';
-    return <Navigate to={`/activate${redirectParam}`} replace />;
+    return <Navigate to={`/login${redirectParam}`} replace />;
+  }
+
+  if (!hasAccess) {
+    const target = `${location.pathname}${location.search}`;
+    const redirectParam =
+      target && target !== '/' ? `?redirect=${encodeURIComponent(target)}` : '';
+    return <Navigate to={`/access${redirectParam}`} replace />;
   }
 
   return <>{children}</>;

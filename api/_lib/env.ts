@@ -27,6 +27,7 @@ export function getServerEnv() {
     isProd,
     supabaseUrl: requireEnv('SUPABASE_URL'),
     supabaseSecretKey: requireEnv('SUPABASE_SECRET_KEY'),
+    supabasePublishableKey: process.env.SUPABASE_PUBLISHABLE_KEY?.trim() || '',
     sessionSecret: requireEnv('SESSION_SECRET'),
     keyHashSecret: requireEnv('KEY_HASH_SECRET'),
     adminBootstrapSecret: process.env.ADMIN_BOOTSTRAP_SECRET?.trim() || '',

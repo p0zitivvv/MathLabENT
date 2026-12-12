@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { generateSessionToken, hashSessionToken } from './crypto.js';
 import { ADMIN_SESSION_COOKIE, USER_SESSION_COOKIE, appendCookie, parseCookies } from './http.js';
-import { getSupabaseAdmin } from './supabase.js';
+import { getSupabaseAdmin, logServerError } from './supabase.js';
 
 const USER_SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
 const USER_SESSION_SLIDE_THRESHOLD_MS = 1000 * 60 * 60 * 24 * 3; // refresh if < 3 days left
@@ -42,6 +42,7 @@ export async function createUserSession(
   });
 
   if (error) {
+    logServerError('create_user_session.insert', error);
     throw new Error('Failed to create user session');
   }
 
@@ -77,7 +78,11 @@ export async function requireUserSession(
     .is('revoked_at', null)
     .maybeSingle();
 
-  if (error || !session) return null;
+  if (error) {
+    logServerError('require_user_session.select', error);
+    return null;
+  }
+  if (!session) return null;
 
   const now = Date.now();
   const expMs = new Date(session.expires_at).getTime();
@@ -141,6 +146,7 @@ export async function createAdminSession(
   });
 
   if (error) {
+    logServerError('create_admin_session.insert', error);
     throw new Error('Failed to create admin session');
   }
 
@@ -173,7 +179,11 @@ export async function requireAdminSession(
     .is('revoked_at', null)
     .maybeSingle();
 
-  if (error || !session) return null;
+  if (error) {
+    logServerError('require_admin_session.select', error);
+    return null;
+  }
+  if (!session) return null;
   if (new Date(session.expires_at).getTime() <= Date.now()) return null;
 
   const adminUser = Array.isArray(session.admin_users)
@@ -198,13 +208,17 @@ export async function logAdminAction(
 ): Promise<void> {
   try {
     const supabase = getSupabaseAdmin();
-    await supabase.from('admin_audit_logs').insert({
+    const { error } = await supabase.from('admin_audit_logs').insert({
       admin_user_id: adminUserId,
       action,
       target_id: targetId,
       metadata,
     });
-  } catch {
+    if (error) {
+      logServerError('log_admin_action.insert', error, { action });
+    }
+  } catch (error) {
     // Audit logging should not crash primary handler if log insert fails
+    logServerError('log_admin_action.unexpected', error, { action });
   }
 }
