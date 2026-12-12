@@ -3,10 +3,10 @@ import {
   generateAccessKey,
   hashAccessKey,
   makeAccessKeyHint,
-} from '../_lib/access-keys.js';
-import { logAdminAction, requireAdminSession } from '../_lib/auth.js';
-import { json, parseJsonBodyStrict, verifyOrigin } from '../_lib/http.js';
-import { getSupabaseAdmin, logServerError } from '../_lib/supabase.js';
+} from '../../access-keys.js';
+import { logAdminAction, requireAdminSession } from '../../auth.js';
+import { json, parseJsonBodyStrict, verifyOrigin } from '../../http.js';
+import { getSupabaseAdmin, logServerError } from '../../supabase.js';
 
 interface AccessKeyRow {
   id: string;

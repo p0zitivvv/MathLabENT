@@ -1,8 +1,8 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { logAdminAction, requireAdminSession } from '../_lib/auth.js';
-import { generateActivationKey, hashActivationKey, makeKeyHint } from '../_lib/crypto.js';
-import { json, parseJsonBody, verifyOrigin } from '../_lib/http.js';
-import { getSupabaseAdmin } from '../_lib/supabase.js';
+import { logAdminAction, requireAdminSession } from '../../auth.js';
+import { generateActivationKey, hashActivationKey, makeKeyHint } from '../../crypto.js';
+import { json, parseJsonBody, verifyOrigin } from '../../http.js';
+import { getSupabaseAdmin } from '../../supabase.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   const admin = await requireAdminSession(req);

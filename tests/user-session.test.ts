@@ -31,7 +31,7 @@ vi.mock('../api/_lib/supabase.js', async (importOriginal) => {
   return { ...actual, logServerError: () => undefined };
 });
 
-import handler from '../api/user/auth/session.js';
+import handler from '../api/_lib/routes/user/auth/session.js';
 
 function makeRequest(): VercelRequest {
   return { method: 'GET', headers: {} } as unknown as VercelRequest;

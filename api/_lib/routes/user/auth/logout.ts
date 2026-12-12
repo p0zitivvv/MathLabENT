@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { clearAuthCookies, revokeAuthSession, USER_ACCESS_COOKIE } from '../../_lib/user-auth.js';
-import { json, parseCookies, verifyOrigin } from '../../_lib/http.js';
+import { clearAuthCookies, revokeAuthSession, USER_ACCESS_COOKIE } from '../../../user-auth.js';
+import { json, parseCookies, verifyOrigin } from '../../../http.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   if (req.method !== 'POST') {

@@ -1,8 +1,8 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { requireUserSession as requireLegacySession } from '../../_lib/auth.js';
-import { ensureUserProfile, requireAccountSession } from '../../_lib/user-auth.js';
-import { json } from '../../_lib/http.js';
-import { logServerError } from '../../_lib/supabase.js';
+import { requireUserSession as requireLegacySession } from '../../../auth.js';
+import { ensureUserProfile, requireAccountSession } from '../../../user-auth.js';
+import { json } from '../../../http.js';
+import { logServerError } from '../../../supabase.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   if (req.method !== 'GET') {

@@ -3,16 +3,16 @@ import {
   hashAccessKey,
   isValidAccessKeyFormat,
   normalizeAccessKey,
-} from '../../_lib/access-keys.js';
+} from '../../../access-keys.js';
 import {
   checkRateLimit,
   getClientIp,
   json,
   parseJsonBodyStrict,
   verifyOrigin,
-} from '../../_lib/http.js';
-import { ensureUserProfile, requireAccountSession } from '../../_lib/user-auth.js';
-import { getSupabaseAdmin, logServerError } from '../../_lib/supabase.js';
+} from '../../../http.js';
+import { ensureUserProfile, requireAccountSession } from '../../../user-auth.js';
+import { getSupabaseAdmin, logServerError } from '../../../supabase.js';
 
 interface ActivationRow {
   ok?: unknown;

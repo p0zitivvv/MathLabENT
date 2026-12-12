@@ -4,15 +4,15 @@ import {
   getActiveAccess,
   setAuthCookies,
   signInWithPassword,
-} from '../../_lib/user-auth.js';
+} from '../../../user-auth.js';
 import {
   checkRateLimit,
   getClientIp,
   json,
   parseJsonBodyStrict,
   verifyOrigin,
-} from '../../_lib/http.js';
-import { logServerError } from '../../_lib/supabase.js';
+} from '../../../http.js';
+import { logServerError } from '../../../supabase.js';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 

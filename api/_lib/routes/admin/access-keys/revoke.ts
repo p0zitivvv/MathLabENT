@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { logAdminAction, requireAdminSession } from '../../_lib/auth.js';
-import { json, parseJsonBody, verifyOrigin } from '../../_lib/http.js';
-import { getSupabaseAdmin, logServerError } from '../../_lib/supabase.js';
+import { logAdminAction, requireAdminSession } from '../../../auth.js';
+import { json, parseJsonBody, verifyOrigin } from '../../../http.js';
+import { getSupabaseAdmin, logServerError } from '../../../supabase.js';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

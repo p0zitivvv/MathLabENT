@@ -71,8 +71,8 @@ vi.mock('../api/_lib/supabase.js', async (importOriginal) => {
   };
 });
 
-import accessKeysHandler from '../api/admin/access-keys.js';
-import revokeHandler from '../api/admin/access-keys/revoke.js';
+import accessKeysHandler from '../api/_lib/routes/admin/access-keys.js';
+import revokeHandler from '../api/_lib/routes/admin/access-keys/revoke.js';
 
 function makeRequest(body: unknown, options: { method?: string } = {}): VercelRequest {
   return {

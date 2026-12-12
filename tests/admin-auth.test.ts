@@ -28,7 +28,7 @@ vi.mock('../api/_lib/supabase.js', async (importOriginal) => {
   };
 });
 
-import handler from '../api/admin/auth.js';
+import handler from '../api/_lib/routes/admin/auth.js';
 import { hashAdminPassword } from '../api/_lib/crypto.js';
 
 interface FakeRow {

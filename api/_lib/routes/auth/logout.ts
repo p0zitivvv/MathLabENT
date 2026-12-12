@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { hashSessionToken } from '../_lib/crypto.js';
-import { USER_SESSION_COOKIE, clearCookie, json, parseCookies, verifyOrigin } from '../_lib/http.js';
-import { getSupabaseAdmin } from '../_lib/supabase.js';
+import { hashSessionToken } from '../../crypto.js';
+import { USER_SESSION_COOKIE, clearCookie, json, parseCookies, verifyOrigin } from '../../http.js';
+import { getSupabaseAdmin } from '../../supabase.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   if (req.method !== 'POST') {

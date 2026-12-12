@@ -1,9 +1,9 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { generateRegistrationOptions } from '@simplewebauthn/server';
-import { hashActivationKey, normalizeActivationKey } from '../_lib/crypto.js';
-import { getServerEnv } from '../_lib/env.js';
-import { checkRateLimit, getClientIp, json, parseJsonBody, verifyOrigin } from '../_lib/http.js';
-import { getSupabaseAdmin } from '../_lib/supabase.js';
+import { hashActivationKey, normalizeActivationKey } from '../../crypto.js';
+import { getServerEnv } from '../../env.js';
+import { checkRateLimit, getClientIp, json, parseJsonBody, verifyOrigin } from '../../http.js';
+import { getSupabaseAdmin } from '../../supabase.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   if (req.method !== 'POST') {

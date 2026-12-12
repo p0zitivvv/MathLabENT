@@ -59,7 +59,7 @@ vi.mock('../api/_lib/supabase.js', async (importOriginal) => {
   };
 });
 
-import handler from '../api/user/access/activate.js';
+import handler from '../api/_lib/routes/user/access/activate.js';
 
 function makeRequest(body: unknown): VercelRequest {
   return {

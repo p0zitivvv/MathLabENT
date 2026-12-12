@@ -1,10 +1,10 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { verifyAuthenticationResponse } from '@simplewebauthn/server';
 import type { AuthenticationResponseJSON, WebAuthnCredential } from '@simplewebauthn/server';
-import { createUserSession } from '../../_lib/auth.js';
-import { getServerEnv } from '../../_lib/env.js';
-import { checkRateLimit, getClientIp, json, parseJsonBody, verifyOrigin } from '../../_lib/http.js';
-import { getSupabaseAdmin } from '../../_lib/supabase.js';
+import { createUserSession } from '../../../auth.js';
+import { getServerEnv } from '../../../env.js';
+import { checkRateLimit, getClientIp, json, parseJsonBody, verifyOrigin } from '../../../http.js';
+import { getSupabaseAdmin } from '../../../supabase.js';
 
 function extractChallenge(response: AuthenticationResponseJSON): string | null {
   try {

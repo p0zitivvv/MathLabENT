@@ -4,15 +4,15 @@ import {
   getActiveAccess,
   setAuthCookies,
   signInWithPassword,
-} from '../../_lib/user-auth.js';
+} from '../../../user-auth.js';
 import {
   checkRateLimit,
   getClientIp,
   json,
   parseJsonBodyStrict,
   verifyOrigin,
-} from '../../_lib/http.js';
-import { getSupabaseAdmin, logServerError } from '../../_lib/supabase.js';
+} from '../../../http.js';
+import { getSupabaseAdmin, logServerError } from '../../../supabase.js';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PASSWORD_MIN_LENGTH = 8;

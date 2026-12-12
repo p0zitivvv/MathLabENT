@@ -1,8 +1,8 @@
 import crypto from 'node:crypto';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { createAdminSession, logAdminAction, requireAdminSession } from '../_lib/auth.js';
-import { hashAdminPassword, hashSessionToken, verifyAdminPassword } from '../_lib/crypto.js';
-import { getServerEnv } from '../_lib/env.js';
+import { createAdminSession, logAdminAction, requireAdminSession } from '../../auth.js';
+import { hashAdminPassword, hashSessionToken, verifyAdminPassword } from '../../crypto.js';
+import { getServerEnv } from '../../env.js';
 import {
   ADMIN_SESSION_COOKIE,
   checkRateLimit,
@@ -12,12 +12,12 @@ import {
   parseCookies,
   parseJsonBodyStrict,
   verifyOrigin,
-} from '../_lib/http.js';
+} from '../../http.js';
 import {
   classifySupabaseError,
   getSupabaseAdmin,
   logServerError,
-} from '../_lib/supabase.js';
+} from '../../supabase.js';
 
 const USERNAME_MIN_LENGTH = 3;
 const USERNAME_MAX_LENGTH = 64;

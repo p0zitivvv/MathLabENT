@@ -49,9 +49,9 @@ vi.mock('../api/_lib/supabase.js', async (importOriginal) => {
   };
 });
 
-import registerHandler from '../api/user/auth/register.js';
-import loginHandler from '../api/user/auth/login.js';
-import logoutHandler from '../api/user/auth/logout.js';
+import registerHandler from '../api/_lib/routes/user/auth/register.js';
+import loginHandler from '../api/_lib/routes/user/auth/login.js';
+import logoutHandler from '../api/_lib/routes/user/auth/logout.js';
 
 function makeRequest(body: unknown, options: { method?: string; cookie?: string } = {}): VercelRequest {
   return {

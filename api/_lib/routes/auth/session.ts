@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { requireUserSession } from '../_lib/auth.js';
-import { USER_SESSION_COOKIE, clearCookie, json, parseCookies } from '../_lib/http.js';
+import { requireUserSession } from '../../auth.js';
+import { USER_SESSION_COOKIE, clearCookie, json, parseCookies } from '../../http.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   if (req.method !== 'GET') {
