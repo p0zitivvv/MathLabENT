@@ -134,7 +134,7 @@ function describeApiError(data: ApiPayload, fallback: string): string {
 export const AdminPage: React.FC = () => {
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
-  const [adminSection, setAdminSection] = useState<'legacy' | 'access'>('legacy');
+  const [adminSection, setAdminSection] = useState<'legacy' | 'access'>('access');
   const [needsBootstrap, setNeedsBootstrap] = useState(false);
   const [adminUsername, setAdminUsername] = useState<string | null>(null);
 
@@ -219,7 +219,7 @@ export const AdminPage: React.FC = () => {
     setAuthenticated(false);
     setAdminUsername(null);
     setNewlyGenerated([]);
-    setAdminSection('legacy');
+    setAdminSection('access');
   }, []);
 
   useEffect(() => {
@@ -493,8 +493,8 @@ export const AdminPage: React.FC = () => {
         <div className="max-w-[1440px] mx-auto px-4 flex gap-1 py-2 overflow-x-auto">
           {(
             [
-              { id: 'legacy', label: 'Ключи устройств' },
-              { id: 'access', label: 'Управление доступом' },
+              { id: 'access', label: 'Пользователи и доступы' },
+              { id: 'legacy', label: 'Legacy: ключи устройств' },
             ] as const
           ).map((tab) => (
             <button
@@ -518,6 +518,15 @@ export const AdminPage: React.FC = () => {
           <AccessAdminPanel onUnauthorized={handleAccessUnauthorized} />
         ) : (
           <>
+        <div className="rounded-xl px-4 py-3 bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300">
+          Это legacy-ключи формата{' '}
+          <span className="font-mono-math">MLENT-XXXXX-XXXXX-XXXXX-XXXXX</span> для старой
+          страницы <span className="font-mono-math">/activate</span>. Для аккаунтов и страницы{' '}
+          <span className="font-mono-math">/access</span> используйте вкладку
+          «Пользователи и доступы» — только ключи{' '}
+          <span className="font-mono-math">ML-XXXX-XXXX-XXXX</span>.
+        </div>
+
         {/* Stats Row */}
         {stats && (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -540,7 +549,7 @@ export const AdminPage: React.FC = () => {
         <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4">
           <div className="flex items-center gap-2">
             <KeyRound className="w-4 h-4 text-[var(--accent-emerald)]" />
-            <h2 className="text-sm font-bold">Генерация индивидуальных ключей активации</h2>
+            <h2 className="text-sm font-bold">Legacy-генерация ключей устройств (MLENT)</h2>
           </div>
 
           <form onSubmit={handleGenerateKeys} className="flex flex-wrap items-end gap-3">

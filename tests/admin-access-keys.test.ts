@@ -73,6 +73,7 @@ vi.mock('../api/_lib/supabase.js', async (importOriginal) => {
 
 import accessKeysHandler from '../api/_lib/routes/admin/access-keys.js';
 import revokeHandler from '../api/_lib/routes/admin/access-keys/revoke.js';
+import { hashAccessKey, makeAccessKeyHint } from '../api/_lib/access-keys.js';
 
 function makeRequest(body: unknown, options: { method?: string } = {}): VercelRequest {
   return {
@@ -169,12 +170,24 @@ describe('admin access key management API', () => {
       expect(plainKey).toMatch(/^ML-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
     }
 
-    for (const row of state.insertCalls[0].rows) {
+    const insertedRows = state.insertCalls[0].rows;
+    createdKeys.forEach((created, index) => {
+      const plainKey = String(created.plainKey);
+      const row = insertedRows[index];
+      expect(row.key_hash).toBe(hashAccessKey(plainKey));
+      expect(row.key_hint).toBe(makeAccessKeyHint(plainKey));
+      expect(String(row.key_hint).endsWith(plainKey.slice(-4))).toBe(true);
+      expect(String(row.key_hash)).not.toContain(plainKey);
+    });
+
+    for (const row of insertedRows) {
       expect(row.status).toBe('unused');
       expect(row.created_by).toBe('admin-1');
       expect(String(row.key_hash)).toMatch(/^[0-9a-f]{64}$/);
       expect(String(row.key_hash)).not.toBe(String(row.key_hint));
       expect(typeof row.expires_at).toBe('string');
+      expect(row).not.toHaveProperty('plainKey');
+      expect(row).not.toHaveProperty('plain_key');
     }
   });
 

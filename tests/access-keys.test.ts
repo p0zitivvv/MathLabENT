@@ -26,6 +26,17 @@ describe('account access keys', () => {
     expect(keys.size).toBe(300);
   });
 
+  it('round-trips generated keys through format, hint and HMAC verification', () => {
+    for (let i = 0; i < 100; i++) {
+      const key = generateAccessKey();
+      expect(key.startsWith('ML-')).toBe(true);
+      expect(key.startsWith('MLENT-')).toBe(false);
+      expect(isValidAccessKeyFormat(normalizeAccessKey(key.toLowerCase()))).toBe(true);
+      expect(makeAccessKeyHint(key)).toBe(`ML-••••-••••-${key.slice(-4)}`);
+      expect(hashAccessKey(key.toLowerCase())).toBe(hashAccessKey(key));
+    }
+  });
+
   it('normalizes lowercase and whitespace input', () => {
     expect(normalizeAccessKey(' ml-abcd-efgh-jk23 ')).toBe('ML-ABCD-EFGH-JK23');
     expect(isValidAccessKeyFormat(normalizeAccessKey('ml-abcd-efgh-jk23'))).toBe(true);
@@ -35,6 +46,7 @@ describe('account access keys', () => {
     expect(isValidAccessKeyFormat('ML-ABCD-EFGH')).toBe(false);
     expect(isValidAccessKeyFormat('ML-ABCD-EFGH-IJKL-MNOP')).toBe(false);
     expect(isValidAccessKeyFormat('AB-ABCD-EFGH-JK23')).toBe(false);
+    expect(isValidAccessKeyFormat('MLENT-ABCDE-FGHJK-MNPQR-STUVW')).toBe(false);
     expect(isValidAccessKeyFormat('')).toBe(false);
   });
 

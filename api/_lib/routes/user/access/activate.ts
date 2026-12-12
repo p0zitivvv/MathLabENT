@@ -87,6 +87,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
 
   const rawKey = typeof parsed.value.key === 'string' ? parsed.value.key : '';
   const normalizedKey = normalizeAccessKey(rawKey);
+  if (normalizedKey.startsWith('MLENT-')) {
+    fail(
+      res,
+      400,
+      'LEGACY_KEY',
+      'Это legacy-ключ устройства. Он активируется на странице /activate, а не в аккаунте.'
+    );
+    return;
+  }
   if (!isValidAccessKeyFormat(normalizedKey)) {
     fail(res, 400, 'INVALID_KEY', 'Неверный формат ключа. Используйте формат ML-XXXX-XXXX-XXXX.');
     return;

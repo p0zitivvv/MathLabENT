@@ -30,6 +30,8 @@ const PENDING_KEY_STORAGE = 'mathlab_pending_access_key';
 
 const ERROR_MESSAGES: Record<string, string> = {
   INVALID_KEY: 'Ключ не найден. Проверьте правильность ввода.',
+  LEGACY_KEY:
+    'Это legacy-ключ устройства. Он активируется на странице /activate, а не в аккаунте.',
   KEY_ALREADY_ACTIVATED: 'Этот ключ уже был активирован ранее.',
   KEY_REVOKED: 'Этот ключ отозван и не может быть активирован.',
   KEY_EXPIRED: 'Срок действия этого ключа истёк.',

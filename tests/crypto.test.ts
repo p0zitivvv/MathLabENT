@@ -1,5 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { hashAdminPassword, verifyAdminPassword } from '../api/_lib/crypto.js';
+import {
+  generateActivationKey,
+  hashAdminPassword,
+  normalizeActivationKey,
+  verifyAdminPassword,
+} from '../api/_lib/crypto.js';
+
+describe('legacy device activation keys', () => {
+  it('keeps the MLENT format and stays separate from account keys', () => {
+    for (let i = 0; i < 100; i++) {
+      const key = generateActivationKey();
+      expect(key).toMatch(/^MLENT-[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}$/);
+      expect(key.startsWith('ML-')).toBe(false);
+      expect(normalizeActivationKey(key.toLowerCase())).toBe(key);
+    }
+  });
+});
 
 describe('admin password hashing', () => {
   it('hashes with scrypt and verifies the original password', () => {
