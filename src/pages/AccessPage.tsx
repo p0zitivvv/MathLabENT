@@ -3,19 +3,18 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowRight,
+  ArrowUpRight,
   CheckCircle2,
   KeyRound,
   Loader2,
   LogOut,
-  Mail,
   MessageCircle,
   Moon,
-  Phone,
   ShieldCheck,
   ShoppingBag,
   Sun,
 } from 'lucide-react';
-import { ACCESS_CONTACT, getAccessContactLink, hasAccessContact } from '../config/access';
+import { ACCESS_CONTACT } from '../config/access';
 import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
 
@@ -61,6 +60,33 @@ function describeError(data: ActivateApiResponse, fallback: string): string {
   return fallback;
 }
 
+function InstagramIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.2" cy="6.8" r="0.7" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function TelegramIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="m9.04 15.47-.3 4.31c.42 0 .6-.18.83-.39l2-1.9 4.14 3.03c.76.42 1.3.2 1.5-.7l2.72-12.75c.25-1.11-.4-1.55-1.13-1.28L2.6 10.36c-1.14.44-1.12 1.08-.2 1.36l4.27 1.33 9.91-6.25c.47-.3.9-.14.55.16L9.04 15.47Z" />
+    </svg>
+  );
+}
+
 function readPendingAccessKey(): string | null {
   try {
     const value = sessionStorage.getItem(PENDING_KEY_STORAGE);
@@ -97,9 +123,6 @@ export const AccessPage: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-
-  const contactLink = getAccessContactLink();
-  const contactAvailable = hasAccessContact();
 
   useEffect(() => {
     if (status === 'authenticated' && hasAccess && !successMessage) {
@@ -247,69 +270,61 @@ export const AccessPage: React.FC = () => {
               </div>
 
               <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 space-y-3">
-                <div className="text-xs font-semibold text-[var(--text-primary)]">
-                  Связаться с продавцом
-                </div>
-                {ACCESS_CONTACT.sellerName && (
-                  <div className="text-xs text-[var(--text-secondary)]">
-                    Продавец: {ACCESS_CONTACT.sellerName}
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-[var(--accent-emerald)]/12 border border-[var(--accent-emerald)]/30 flex items-center justify-center text-[var(--accent-emerald)] shrink-0">
+                    <MessageCircle className="w-4 h-4" />
                   </div>
-                )}
-                <div className="space-y-2">
+                  <div>
+                    <div className="text-sm font-semibold text-[var(--text-primary)]">
+                      Связаться с продавцом
+                    </div>
+                    <div className="text-[11px] text-[var(--text-muted)]">
+                      Ответим в Instagram или Telegram
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {ACCESS_CONTACT.instagramUrl && (
+                    <a
+                      href={ACCESS_CONTACT.instagramUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="group flex items-center gap-3 min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2.5 transition-colors hover:border-[var(--accent-rose)]/50 hover:bg-[var(--accent-rose)]/5"
+                    >
+                      <span className="w-8 h-8 rounded-lg bg-[var(--accent-rose)]/12 border border-[var(--accent-rose)]/30 flex items-center justify-center text-[var(--accent-rose)] shrink-0">
+                        <InstagramIcon className="w-4 h-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-[11px] text-[var(--text-muted)]">Instagram</span>
+                        <span className="block text-xs font-medium text-[var(--text-primary)] truncate">
+                          @alim_qwx
+                        </span>
+                      </span>
+                      <ArrowUpRight className="w-3.5 h-3.5 ml-auto shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent-rose)] transition-colors" />
+                    </a>
+                  )}
+
                   {ACCESS_CONTACT.telegramUrl && (
                     <a
                       href={ACCESS_CONTACT.telegramUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="flex items-center gap-2 text-xs text-[var(--accent-cyan)] hover:underline"
+                      className="group flex items-center gap-3 min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2.5 transition-colors hover:border-[var(--accent-cyan)]/50 hover:bg-[var(--accent-cyan)]/5"
                     >
-                      <MessageCircle className="w-3.5 h-3.5" /> Telegram
-                    </a>
-                  )}
-                  {ACCESS_CONTACT.whatsappUrl && (
-                    <a
-                      href={ACCESS_CONTACT.whatsappUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex items-center gap-2 text-xs text-[var(--accent-cyan)] hover:underline"
-                    >
-                      <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
-                    </a>
-                  )}
-                  {ACCESS_CONTACT.email && (
-                    <a
-                      href={`mailto:${ACCESS_CONTACT.email}`}
-                      className="flex items-center gap-2 text-xs text-[var(--accent-cyan)] hover:underline break-all"
-                    >
-                      <Mail className="w-3.5 h-3.5" /> {ACCESS_CONTACT.email}
-                    </a>
-                  )}
-                  {ACCESS_CONTACT.phone && (
-                    <a
-                      href={`tel:${ACCESS_CONTACT.phone.replace(/[^\d+]/g, '')}`}
-                      className="flex items-center gap-2 text-xs text-[var(--accent-cyan)] hover:underline"
-                    >
-                      <Phone className="w-3.5 h-3.5" /> {ACCESS_CONTACT.phone}
+                      <span className="w-8 h-8 rounded-lg bg-[var(--accent-cyan)]/12 border border-[var(--accent-cyan)]/30 flex items-center justify-center text-[var(--accent-cyan)] shrink-0">
+                        <TelegramIcon className="w-4 h-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-[11px] text-[var(--text-muted)]">Telegram</span>
+                        <span className="block text-xs font-medium text-[var(--text-primary)] truncate">
+                          @l0wkeyboy
+                        </span>
+                      </span>
+                      <ArrowUpRight className="w-3.5 h-3.5 ml-auto shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent-cyan)] transition-colors" />
                     </a>
                   )}
                 </div>
-
-                {contactAvailable && contactLink ? (
-                  <a
-                    href={contactLink}
-                    target={contactLink.startsWith('http') ? '_blank' : undefined}
-                    rel={contactLink.startsWith('http') ? 'noreferrer' : undefined}
-                    className="w-full py-2.5 px-4 rounded-xl bg-[var(--accent-emerald)] hover:opacity-90 text-[#0B0F14] font-semibold text-sm flex items-center justify-center gap-2 transition-opacity"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    Связаться с нами
-                  </a>
-                ) : (
-                  <div className="text-[11px] text-[var(--text-muted)] leading-relaxed">
-                    Контакт для связи с продавцом временно не указан. Информация появится после
-                    настройки платформы администратором.
-                  </div>
-                )}
               </div>
             </section>
 

@@ -2,6 +2,7 @@ export interface AccessContactConfig {
   sellerName: string;
   priceText: string;
   telegramUrl: string;
+  instagramUrl: string;
   whatsappUrl: string;
   email: string;
   phone: string;
@@ -10,7 +11,8 @@ export interface AccessContactConfig {
 export const ACCESS_CONTACT: AccessContactConfig = {
   sellerName: '',
   priceText: '',
-  telegramUrl: '',
+  telegramUrl: 'https://t.me/l0wkeyboy',
+  instagramUrl: 'https://instagram.com/alim_qwx',
   whatsappUrl: '',
   email: '',
   phone: '',
